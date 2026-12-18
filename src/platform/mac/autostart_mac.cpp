@@ -135,6 +135,10 @@ bool setAgents(const std::string &dir, const std::vector<AgentSpec> &specs, bool
 }
 
 AutostartState queryAutostart(std::string *detail) {
+    if (!fs::portableRoot().empty()) {
+        if (detail) *detail = "Portable mode: start at login would write outside the portable folder, so it is not offered";
+        return AutostartState::Unavailable;
+    }
     const std::string home = homeDir();
     if (home.empty() || home[0] != '/') {
         if (detail) *detail = "HOME is not set";
@@ -144,6 +148,10 @@ AutostartState queryAutostart(std::string *detail) {
 }
 
 bool setAutostart(bool enabled, std::string *err) {
+    if (!fs::portableRoot().empty()) {
+        if (err) *err = "Portable mode: start at login would write outside the portable folder, so it is not offered";
+        return false;
+    }
     const std::string home = homeDir();
     if (home.empty() || home[0] != '/') {
         if (err) *err = "HOME is not set";

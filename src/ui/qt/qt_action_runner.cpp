@@ -19,6 +19,7 @@
 #include "platform/autostart_platform.hpp"
 #ifndef _WIN32
 #include "platform/exec_lookup.hpp"
+#include "platform/fs.hpp"
 #endif
 #include "platform/platform.hpp"
 #include "ui/model/release_keys.hpp"
@@ -150,9 +151,11 @@ bool QtActionRunner::releaseKeys(std::string *err) {
 // stop (Windows: stop-daemon.ps1) and start the binary next to this executable.
 bool QtActionRunner::restartDaemon(std::string *err) {
     const std::string exeDir = QCoreApplication::applicationDirPath().toStdString();
-    const spn::ui::DaemonRestartPlan plan = spn::ui::daemonRestartPlan(
+    spn::ui::DaemonRestartPlan plan = spn::ui::daemonRestartPlan(
         spn::ui::hostOs(), exeDir,
         [](const std::string &p) { return QFileInfo(QString::fromStdString(p)).isExecutable(); }, currentUid());
+    // Portable folder: never the service manager, it would start or restart an installed copy with other files.
+    if (!spn::fs::portableRoot().empty()) plan.probe.clear();
     if (!plan.probe.empty() && runWait(plan.probe, 10000) == 0) {
         if (runWait(plan.managed, 30000) == 0) return true;
         if (err) *err = T("Cannot restart the daemon through the service manager").toStdString();
@@ -178,9 +181,11 @@ bool QtActionRunner::restartDaemon(std::string *err) {
 // second instance, so a start that races with another one does no harm.
 bool QtActionRunner::startDaemon(std::string *err) {
     const std::string exeDir = QCoreApplication::applicationDirPath().toStdString();
-    const spn::ui::DaemonStartPlan plan = spn::ui::daemonStartPlan(
+    spn::ui::DaemonStartPlan plan = spn::ui::daemonStartPlan(
         spn::ui::hostOs(), exeDir,
         [](const std::string &p) { return QFileInfo(QString::fromStdString(p)).isExecutable(); }, currentUid());
+    // Portable folder: never the service manager (it would start an installed copy with other files).
+    if (!spn::fs::portableRoot().empty()) plan.managed.clear();
     const bool known = plan.probe.empty() || runWait(plan.probe, 10000) == 0;
     if (known && !plan.managed.empty() && runWait(plan.managed, 30000) == 0) return true;
     if (!startDetached(plan.spawn)) {

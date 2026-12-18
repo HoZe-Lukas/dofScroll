@@ -138,3 +138,9 @@ while :; do
     sleep 5
 done
 echo "build-dmg: $OUT/$NAME.dmg"
+
+# Part of the portable package for all systems (scripts/make-portable-all.sh): the signed app as an archive (the
+# frameworks hold symbolic links, which an exFAT or FAT drive cannot store; the starter dofscroll-macos.command
+# unpacks it into the user's cache). Not a release file of its own.
+COPYFILE_DISABLE=1 tar czf "$OUT/$NAME-portable-part.tar.gz" -C "$STAGE" dofscroll.app
+echo "build-dmg: $OUT/$NAME-portable-part.tar.gz"

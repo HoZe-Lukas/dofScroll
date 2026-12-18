@@ -125,7 +125,15 @@ std::string executablePath();
 
 // Base directory of the per-user configuration (without a trailing separator, '/' separators):
 // Linux $XDG_CONFIG_HOME or ~/.config, macOS ~/Library/Application Support, Windows %APPDATA%.
+// In portable mode (see portable.hpp) it is <root>/data instead.
 std::string userConfigBase();
+
+// The portable folder (it holds the marker file dofscroll.portable next to the executable), or ""
+// when the program is not portable. '/' separators.
+std::string portableRoot();
+// Where a portable folder keeps the user files: <root>/data, or the folder that the marker names ("" when
+// not portable). The configuration is in <data>/dofscroll, status and log files (Windows) in <data>/run.
+std::string portableDataDir();
 
 // Environment variable as UTF-8 ("" when unset). Windows reads the wide variable: std::getenv would
 // return the ANSI code page text and lose non-ASCII characters.

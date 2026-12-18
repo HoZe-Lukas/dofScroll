@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../autostart_os.hpp"
+#include "../fs.hpp"
 #include "../exec_posix.hpp"
 
 namespace spn {
@@ -33,10 +34,18 @@ std::vector<Entry> queryAll() {
 }  // namespace
 
 AutostartState queryAutostart(std::string *detail) {
+    if (!fs::portableRoot().empty()) {
+        if (detail) *detail = "Portable mode: start at login would write outside the portable folder, so it is not offered";
+        return AutostartState::Unavailable;
+    }
     return combineEntries(queryAll(), detail);
 }
 
 bool setAutostart(bool enabled, std::string *err) {
+    if (!fs::portableRoot().empty()) {
+        if (err) *err = "Portable mode: start at login would write outside the portable folder, so it is not offered";
+        return false;
+    }
     auto fail = [&](const std::string &m) { if (err) *err = m; return false; };
     const std::vector<Entry> es = queryAll();
     std::string why;

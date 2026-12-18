@@ -13,6 +13,7 @@
 #include <windows.h>
 
 #include "autostart_win.hpp"
+#include "../fs.hpp"
 
 namespace spn {
 namespace autostart {
@@ -155,10 +156,18 @@ bool setRunEntries(const std::vector<RunEntry> &entries, bool enabled, std::stri
 }
 
 AutostartState queryAutostart(std::string *detail) {
+    if (!fs::portableRoot().empty()) {
+        if (detail) *detail = "Portable mode: start at login would write outside the portable folder, so it is not offered";
+        return AutostartState::Unavailable;
+    }
     return queryRunEntries(defaultEntries(), detail);
 }
 
 bool setAutostart(bool enabled, std::string *err) {
+    if (!fs::portableRoot().empty()) {
+        if (err) *err = "Portable mode: start at login would write outside the portable folder, so it is not offered";
+        return false;
+    }
     return setRunEntries(defaultEntries(), enabled, err);
 }
 

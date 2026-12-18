@@ -25,6 +25,7 @@
 #endif
 
 #include "path_rules.hpp"
+#include "portable.hpp"
 
 namespace spn::fs {
 
@@ -396,6 +397,7 @@ std::string getEnvUtf8(const char *name) {
 }
 
 std::string userConfigBase() {
+    if (!portableRoot().empty()) return portableDataDir();
 #ifdef __APPLE__
     const char *home = std::getenv("HOME");
     if (home && *home) return macConfigBase(home);

@@ -13,7 +13,9 @@
 #include <cstring>
 #include <string>
 
+#include "../fs.hpp"
 #include "../platform.hpp"
+#include "../portable.hpp"
 #include "../unix_socket.hpp"
 #include "mac_client.hpp"
 
@@ -46,6 +48,9 @@ PlatformPaths platformPaths() {
     PlatformPaths p;
     p.configDir = m.configDir;
     p.runtimeDir = m.runtimeDir;
+    // Portable mode: the files of the user live next to the app. The runtime directory (sockets and
+    // locks) stays in the per-user cache: a USB stick or a download folder cannot hold a socket safely.
+    if (!fs::portableRoot().empty()) p.configDir = fs::portableDataDir() + "/dofscroll";
     return p;
 }
 
