@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: 2026 Lukas Hois-Zelinka
 #
-# Reusable workflow: builds the unsigned Windows (NSIS installer + portable ZIP) and macOS (DMG)
+# Reusable workflow: builds the unsigned Windows (NSIS installer + part of the portable package) and macOS (DMG)
 # installers and uploads them as artifacts (installers-windows, installers-macos). It never
 # creates a release: ci.yml calls it for tags and its release job attaches the artifacts;
 # installers-dry-run.yml calls it on demand. See docs/release-process.md.
@@ -152,6 +152,15 @@ jobs:
           # the diagnostic tool and the guided driver test are part of the portable ZIP
           find "$RUNNER_TEMP/scan" -name dofscroll-hidprobe.exe | grep -q .
           find "$RUNNER_TEMP/scan" -name test-driver-coexistence.ps1 | grep -q .
+          # portable part: one program at the top, the rest in windows/bin/ (scripts/make-portable-all.sh adds the rest)
+          for z in dist-installers/*-portable-part.zip; do
+            top=$(unzip -Z1 "$z" | head -n1 | cut -d/ -f1)
+            for f in dofscroll-windows.exe windows/bin/dofscroll.exe windows/bin/dofscroll-ui.exe windows/bin/devices; do
+              unzip -Z1 "$z" | grep -q "^$top/$f" || { echo "::error::$z: $f missing"; exit 1; }
+            done
+            n=$(unzip -Z1 "$z" | grep -c "^$top/[^/]*\.exe$")
+            [ "$n" = 1 ] || { echo "::error::$z: $n programs at the top, expected exactly 1"; exit 1; }
+          done
           ws="$GITHUB_WORKSPACE"
           sh scripts/scan-package-paths.sh "$RUNNER_TEMP/scan" \
             "$ws" "${ws//\\//}" "_CPack_Packages" "C:\\Users\\runneradmin" 'C:/Users/runneradmin'
@@ -165,7 +174,7 @@ jobs:
           name: installers-windows
           path: |
             dist-installers/*-setup.exe
-            dist-installers/*-portable.zip
+            dist-installers/*-portable-part.zip
           if-no-files-found: error
 
   package-macos:
@@ -294,5 +303,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: installers-macos
-          path: dist-installers/*.dmg
+          path: |
+            dist-installers/*.dmg
+            dist-installers/*-portable-part.tar.gz
           if-no-files-found: error

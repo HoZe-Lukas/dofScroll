@@ -29,6 +29,7 @@
 
 #include "fs.hpp"
 #include "path_rules.hpp"
+#include "portable.hpp"
 
 namespace spn::fs {
 
@@ -572,7 +573,10 @@ std::string getEnvUtf8(const char *name) {
     return envVar(w.c_str());
 }
 
-std::string userConfigBase() { return windowsConfigBase(envVar(L"APPDATA"), envVar(L"USERPROFILE")); }
+std::string userConfigBase() {
+    if (!portableRoot().empty()) return portableDataDir();
+    return windowsConfigBase(envVar(L"APPDATA"), envVar(L"USERPROFILE"));
+}
 
 size_t lastSeparator(const std::string &p) { return p.find_last_of("/\\"); }
 

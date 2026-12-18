@@ -8,7 +8,9 @@
 #include <map>
 #include <string>
 
+#include "../fs.hpp"
 #include "../platform.hpp"
+#include "../portable.hpp"
 #include "win_paths.hpp"
 #include "win_util.hpp"
 
@@ -23,6 +25,11 @@ PlatformPaths platformPaths() {
     PlatformPaths p;
     p.configDir = wp.configDir;
     p.runtimeDir = wp.runtimeDir;
+    // Portable mode: configuration, status and log stay in the folder (portable.hpp), nothing in %APPDATA%.
+    if (!fs::portableRoot().empty()) {
+        p.configDir = fs::portableDataDir() + "/dofscroll";
+        p.runtimeDir = portableRunDirIn(fs::portableDataDir());
+    }
     return p;
 }
 

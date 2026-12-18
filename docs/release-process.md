@@ -194,7 +194,16 @@ so merge that pull request first). `scripts/check-ci-pins.sh` fails if an `aqt i
   `dofscroll.exe`), the same value that `scripts\install-autostart.ps1` writes. The uninstaller
   removes that value and the Startup shortcut of the script. User configuration in
   `%APPDATA%\dofscroll` is kept. Silent: `setup.exe /S /AUTOSTART=1 /D=<folder>`.
-- The portable ZIP is the same folder without installer or registry entries.
+- The Windows job also writes `dofscroll-<v>-windows-x64-portable-part.zip`: the starter `dofscroll-windows.exe`
+  (`packaging/windows/portable-starter.cpp`, static C runtime) and `windows/bin/` with the same files as the installer.
+  It is not a release file: the release job of `ci.yml` runs `scripts/make-portable-all.sh dist`, which joins it with the
+  Linux TGZ and the macOS part (`dofscroll-<v>-macos-arm64-portable-part.tar.gz`, the signed app as an archive, written
+  by `build-dmg.sh`) into `dofscroll-<v>-portable.zip`: three starters at the top (`dofscroll-windows.exe`,
+  `dofscroll-linux.sh`, `dofscroll-macos.command`), the marker `dofscroll.portable`, the shared `data/` and one folder
+  per system, and removes the two parts. Linux and macOS stay archives inside it and are unpacked into the user's cache
+  by the starters (exFAT cannot hold symbolic links). The marker switches the user files to `data/`
+  (`src/platform/portable.hpp`, `tests/test_portable_all.sh`). `installers.yml` checks that the Windows part has exactly one
+  program at the top.
 
 ## macOS image
 

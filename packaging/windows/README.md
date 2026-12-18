@@ -2,7 +2,7 @@
 <!-- SPDX-FileCopyrightText: 2026 Lukas Hois-Zelinka -->
 # Windows packaging files (experimental)
 
-CI builds an unsigned per-user installer (`installer.nsi`, built by `build-installer.ps1`) and a portable ZIP;
+CI builds an unsigned per-user installer (`installer.nsi`, built by `build-installer.ps1`) and the Windows part of the portable package for all systems (`dofscroll-windows.exe` at the top, the files in `windows\bin\`; `portable-starter.cpp` is the starter, `scripts/make-portable-all.sh` adds the Linux and macOS parts, see `docs/installation.md`, section 6);
 the installer uses `stop-ui.ps1` and `stop-daemon.ps1` before an update. The scripts ship in the installer and the ZIP under `scripts\` and can also be used for a
 manual setup from the build artifact (`dofscroll.exe`, `devices\`, `examples\` next to each other).
 None needs administrator rights; all act on the current user only.

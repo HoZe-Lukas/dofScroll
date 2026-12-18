@@ -48,7 +48,7 @@ CMake 3.16 or newer. Debian-family package names are in the full guide (marked u
 
 ## Windows (unsigned, unverified on hardware)
 
-CI builds an installer (`dofscroll-<version>-windows-x64-setup.exe`) and a portable ZIP. They have **not been run with a real SpaceMouse**, and they are not code-signed.
+CI builds an installer (`dofscroll-<version>-windows-x64-setup.exe`) and the portable package `dofscroll-<version>-portable.zip` (one folder for Windows, Linux and macOS: start `dofscroll-windows.exe`, `dofscroll-linux.sh` or `dofscroll-macos.command`; the settings are in the folder `data` next to them, see `docs/installation.md`, section 6). They have **not been run with a real SpaceMouse**, and they are not code-signed.
 
 1. Download, verify the checksum as above, run the installer. No administrator rights are needed (default folder `%LOCALAPPDATA%\Programs\dofscroll`).
 2. SmartScreen shows "Windows protected your PC": click **More info**, then **Run anyway**.

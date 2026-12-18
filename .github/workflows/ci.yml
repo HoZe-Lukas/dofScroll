@@ -190,8 +190,8 @@ jobs:
           cd dist
           missing=0
           for f in "dofscroll-$ver-1.x86_64.rpm" "dofscroll_${ver}_amd64.deb" "dofscroll-$ver-Linux.tar.gz" \
-                   "dofscroll-$ver-windows-x64-setup.exe" "dofscroll-$ver-windows-x64-portable.zip" \
-                   "dofscroll-$ver-macos-arm64.dmg"; do
+                   "dofscroll-$ver-windows-x64-setup.exe" "dofscroll-$ver-windows-x64-portable-part.zip" \
+                   "dofscroll-$ver-macos-arm64.dmg" "dofscroll-$ver-macos-arm64-portable-part.tar.gz"; do
             [ -s "$f" ] || { echo "::error::missing release file: $f"; missing=1; }
           done
           for f in *; do
@@ -200,10 +200,18 @@ jobs:
             esac
           done
           [ "$missing" -eq 0 ]
+      # One portable package for all systems from the parts of the Windows and macOS jobs and the Linux TGZ; the two
+      # parts are removed, so they are no release files (scripts/make-portable-all.sh, docs/release-process.md).
+      - name: Portable package for all systems
+        run: |
+          sh scripts/make-portable-all.sh dist
+          ver="$(sed -n 's/^project(dofscroll VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt)"
+          test -s "dist/dofscroll-$ver-portable.zip"
+          ls dist
       - name: Checksums
         run: |
           cd dist
-          # every downloaded file: RPM, DEB, TGZ, Windows setup + ZIP, macOS DMG
+          # every release file: RPM, DEB, TGZ, Windows setup, macOS DMG, portable ZIP for all systems
           find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%P\n' | LC_ALL=C sort \
             | xargs -d '\n' sha256sum -- > ../SHA256SUMS.tmp
           mv ../SHA256SUMS.tmp SHA256SUMS.txt

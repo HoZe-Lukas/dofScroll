@@ -13,7 +13,7 @@
 Install in three lines (download the package from the [latest release](https://github.com/HoZe-Lukas/dofScroll/releases/latest) first; first-time setup in [docs/installation.md](docs/installation.md)):
 
 - **Linux (Fedora, RHEL family; RHEL, Rocky and Alma need EPEL first: `sudo dnf install epel-release`):** `sudo dnf install ./dofscroll-*.rpm`. Debian and Ubuntu: `sudo apt install ./dofscroll_*.deb`. Then open **dofScroll** from the application menu.
-- **Windows:** run the unsigned `dofscroll-*-setup.exe` (SmartScreen: More info, Run anyway) or unpack the portable ZIP. Then open **dofscroll** from the Start menu.
+- **Windows:** run the unsigned `dofscroll-*-setup.exe` (SmartScreen: More info, Run anyway) or unpack the portable ZIP and start `dofscroll-windows.exe` (one portable folder for Windows, Linux and macOS for a USB stick; the settings stay in its `data` folder, see [portable folder](docs/installation.md#6-portable-folder-windows-linux-macos)). Then open **dofscroll** from the Start menu.
 - **macOS (Apple silicon):** open the unsigned, not notarized DMG and drag the app to Applications (right-click, Open on first start). Then open **dofscroll** from Applications.
 
 The first start is always just opening the program: it starts the daemon by itself and shows a short setup guide (daemon, SpaceMouse, start at login, on macOS the two permissions). No terminal commands, except one on Linux if the `spacenavd` driver service is off: the packages never enable it for you (the setup guide shows the command).

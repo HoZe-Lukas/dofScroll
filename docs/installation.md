@@ -35,7 +35,7 @@ version `1.3.4`. Replace the version with the one you download.
 | `dofscroll-1.3.4-1.x86_64.rpm` | RPM for the RHEL family (built on Rocky Linux 9). Name pattern from CPack `RPM-DEFAULT` (as published for 1.3.1). |
 | `dofscroll_1.3.4_amd64.deb` | DEB for the Debian family (built on Debian 12). Name pattern from CPack `DEB-DEFAULT` (as published for 1.3.1). |
 | `dofscroll-1.3.4-windows-x64-setup.exe` | Windows per-user installer (unsigned), see section 5. |
-| `dofscroll-1.3.4-windows-x64-portable.zip` | Windows portable folder, no installer. |
+| `dofscroll-1.3.4-portable.zip` | Portable folder for Windows, Linux and macOS in one package (USB stick), no installer, see section 6. |
 | `dofscroll-1.3.4-macos-arm64.dmg` | macOS disk image for Apple silicon (ad-hoc signed, not notarized), see section 5. |
 | `SHA256SUMS.txt` | SHA-256 checksums of all other assets. |
 
@@ -563,3 +563,41 @@ lists what to try if it does not work.
 
 See [port-macos.md](port-macos.md) and [packaging/macos/README.md](../packaging/macos/README.md).
 Building from source on either system: `cmake -S . -B build && cmake --build build`.
+
+## 6. Portable folder (Windows, Linux, macOS)
+
+`dofscroll-<version>-portable.zip` is one folder for all three systems, made for a USB stick (exFAT, readable by Windows,
+Linux and macOS). Unpack it (or copy the unpacked folder) and start the file for your system; the top of the folder holds
+only these three, plus the README:
+
+| System | Start | What it does |
+|---|---|---|
+| Windows | `dofscroll-windows.exe` | starts `windows\bin\dofscroll-ui.exe`, which starts the daemon |
+| Linux | `dofscroll-linux.sh` (`sh dofscroll-linux.sh`) | unpacks `linux/dofscroll-linux.tar.gz` once into `~/.cache/dofscroll-portable/<version>` and starts the interface from there |
+| macOS | `dofscroll-macos.command` | unpacks `macos/dofscroll-macos.tar.gz` once into `~/Library/Caches/dofscroll-portable/<version>` (without the quarantine mark) and opens the app |
+
+Linux and macOS run from the cache because an exFAT or FAT drive cannot store the symbolic links and program flags of the
+bundled Qt and of an app bundle, and may be mounted `noexec`. A new version of the folder replaces the cached copy.
+
+**Where the files of the user are.** The marker file `dofscroll.portable` switches the program to portable mode: the
+configuration (`dofscroll.conf`, `devices/`, `apps/`, `modes/`, `buttons/`), the interface settings (`ui.conf`) and, on
+Windows, status and log files go to `data/` next to the starters, the **same folder for all three systems**; nothing is
+written to `%APPDATA%`, `%LOCALAPPDATA%`, `~/.config` or `~/Library`. Copy `data/` to back up or move the settings. The
+programs find the marker next to their own folder or up to two levels above it, and on macOS next to the `.app`; the
+Linux and macOS starters write the marker into the cached copy with a line `data=<folder on the stick>`, which is how the
+cached program reaches `data/` on the stick. Sockets and lock files of a running daemon on Linux and macOS stay in the
+per-user runtime folder (a USB stick cannot hold them safely), so two portable folders cannot run at the same time.
+
+Differences from an installed copy:
+
+- **Start at login** is not offered (it would write outside the folder: Run key, LaunchAgent, systemd units).
+- The interface starts and restarts the daemon of its own folder; it never asks the service manager, so an installed copy
+  on the same computer is not touched.
+- Quit the program (tray or menu bar icon > Quit) before you remove the drive. A drive that is read-only cannot hold `data/`.
+- One settings folder for three systems: the file format is the same, but the axis directions of the official driver differ
+  between the systems ([configuration.md](configuration.md)): check the motions after the first start on another system.
+- Linux: `spacenavd` must run on the system; the bundled Qt needs no Qt from the system.
+- macOS: the app is not notarized, so open `dofscroll-macos.command` with right-click > Open the first time. The permissions
+  (Input Monitoring, Accessibility) belong to the app in the cache folder and are asked once, not per stick.
+- **Not verified:** the packages are built and checked by CI only, with fake programs in the assembly test. Nobody has
+  run them from a real USB stick, on exFAT, or with a real SpaceMouse on all three systems.

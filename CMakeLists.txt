@@ -116,7 +116,8 @@ set(CORE_SRC ${ALL_SRC})
 list(REMOVE_ITEM CORE_SRC ${PROGRAM_SRC} ${BACKEND_SRC})
 # File-system layer: one implementation per OS family (src/platform/fs.hpp).
 # Live feed (src/live_feed/): portable server/client plus one transport per OS family.
-list(APPEND CORE_SRC ${CMAKE_SOURCE_DIR}/src/live_feed/live_feed.cpp)
+list(APPEND CORE_SRC ${CMAKE_SOURCE_DIR}/src/live_feed/live_feed.cpp
+     ${CMAKE_SOURCE_DIR}/src/platform/portable.cpp)
 if(WIN32)
   list(APPEND CORE_SRC ${CMAKE_SOURCE_DIR}/src/platform/fs_win.cpp
        ${CMAKE_SOURCE_DIR}/src/live_feed/live_feed_win.cpp)
@@ -150,6 +151,21 @@ target_include_directories(dofscroll PRIVATE ${SPNAV_INCLUDE})
 target_link_libraries(dofscroll PRIVATE dofscroll_core PkgConfig::X11 ${SPNAV_LIB})
 
 endif()  # NOT DOFSCROLL_CORE_ONLY
+
+# Portable folder (docs/installation.md): the Windows starter dofscroll-windows.exe, it launches windows\bin\dofscroll-ui.exe.
+# Static C runtime: the VC++ runtime DLLs of the folder lie in windows\bin\, not next to it.
+if(WIN32)
+  enable_language(RC)
+  add_executable(dofscroll-portable WIN32 packaging/windows/portable-starter.cpp
+                 packaging/windows/dofscroll-ui.rc)
+  set_source_files_properties(packaging/windows/dofscroll-ui.rc PROPERTIES OBJECT_DEPENDS
+    ${CMAKE_SOURCE_DIR}/packaging/windows/dofscroll.ico)
+  set_target_properties(dofscroll-portable PROPERTIES OUTPUT_NAME dofscroll-windows)
+  target_compile_features(dofscroll-portable PRIVATE cxx_std_17)
+  if(MSVC)
+    set_target_properties(dofscroll-portable PROPERTIES MSVC_RUNTIME_LIBRARY "MultiThreaded")
+  endif()
+endif()
 
 # ---- Windows / macOS daemon (backends live in src/platform/<os>/, see docs/port-architecture.md) ----
 if(WIN32 AND EXISTS ${CMAKE_SOURCE_DIR}/cmake/windows.cmake)
@@ -419,6 +435,12 @@ if(BUILD_TESTING)
              COMMAND ${SH_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_docs_motions.sh ${CMAKE_SOURCE_DIR})
   endif()
   find_program(BASH_EXECUTABLE bash)
+  find_program(ZIP_EXECUTABLE zip)
+  find_program(UNZIP_EXECUTABLE unzip)
+  if(BASH_EXECUTABLE AND ZIP_EXECUTABLE AND UNZIP_EXECUTABLE AND NOT WIN32)  # portable package for all systems
+    add_test(NAME portable_all
+             COMMAND ${BASH_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_portable_all.sh ${CMAKE_SOURCE_DIR})
+  endif()
   if(BASH_EXECUTABLE AND NOT WIN32)  # guided driver coexistence test (macOS script), fake hidprobe
     add_test(NAME coexistence_script
              COMMAND ${BASH_EXECUTABLE} ${CMAKE_SOURCE_DIR}/tests/test_coexistence_script.sh ${CMAKE_SOURCE_DIR})

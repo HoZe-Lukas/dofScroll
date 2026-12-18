@@ -25,6 +25,9 @@ The configuration is a folder with one file per thing:
 | Joystick and button modes | `modes/`, `buttons/` | same | same |
 | Legacy paths | `~/.config/spnav-scroll/spnav-scroll.conf`, `~/.config/spnav-scroll.conf` (read only if the new file is missing) | none | none |
 
+In a **portable folder** (the marker file `dofscroll.portable` next to the starter, see [installation.md](installation.md), section 6)
+the config folder is `data/dofscroll/` next to it instead, on every system.
+
 The folder `devices/` of the configuration holds your device **profiles**. It is not the `devices/` folder
 of the source tree, which holds the device **descriptions** (how a raw HID report maps to axes, see [devices.md](devices.md)).
 
